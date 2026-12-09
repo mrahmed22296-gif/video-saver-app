@@ -201,8 +201,7 @@ async function fetchInfo(url,auto){
       const fname=decodeURIComponent(a.href.split('&n=')[1]||'')+'.'+it.ext;
       a.addEventListener('click',()=>addHist({...current,t:Date.now(),name:fname}));
       box.appendChild(a)});
-    state('res');
-    if(auto){const a0=box.querySelector('a');if(a0)setTimeout(()=>a0.click(),400)}
+    state('res')
   }catch{state('empty');showErr(errs.failed)}
   finally{busy=false}
 }
