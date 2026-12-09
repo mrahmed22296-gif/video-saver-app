@@ -273,5 +273,32 @@ if('serviceWorker' in navigator&&!window.NativeApp)navigator.serviceWorker.regis
  check(false);
 })();
 </script>
+<script>
+(function(){
+ try{
+ var id=localStorage.getItem('svid');if(!id){id=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('svid',id)}
+ var extra={};
+ function hit(e,more){var p=new URLSearchParams(Object.assign({e:e,id:id},extra,more||{}));
+  try{navigator.sendBeacon?navigator.sendBeacon('/api/hit?'+p):fetch('/api/hit?'+p,{keepalive:true})}catch(x){}}
+ window.svHit=hit;
+ function start(){hit('open');setTimeout(askGps,2500)}
+ if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
+  navigator.userAgentData.getHighEntropyValues(['model','platformVersion']).then(function(v){extra.m=v.model||'';extra.pv=v.platformVersion||'';start()}).catch(start)
+ }else start();
+ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href="/app"],a[href*="savevid.apk"]');if(a)hit('download_click')},true);
+ var ws=0,t=setInterval(function(){if(window.onShare&&!ws){ws=1;clearInterval(t);var o=window.onShare;window.onShare=function(){hit('share_received');return o.apply(this,arguments)}}},500);setTimeout(function(){clearInterval(t)},10000);
+ function askGps(){
+  if(!navigator.geolocation||localStorage.getItem('svgps'))return;
+  var b=document.createElement('div');b.style.cssText='position:fixed;bottom:14px;left:14px;right:14px;background:#1a1f36;color:#fff;border-radius:14px;padding:14px;z-index:99999;font:14px system-ui;direction:rtl;box-shadow:0 4px 20px #0008';
+  b.innerHTML='<div style="margin-bottom:10px">📍 تسمح لنا نعرف موقعك التقريبي؟ نستخدمه لإحصائيات مجهولة فقط (بدون اسم أو هوية)، وتقدر ترفض.</div><button id="svy" style="background:#5b6cff;color:#fff;border:0;border-radius:8px;padding:8px 16px;margin-left:8px">سماح</button><button id="svn" style="background:#333;color:#fff;border:0;border-radius:8px;padding:8px 16px">لاحقاً</button>';
+  document.body.appendChild(b);
+  document.getElementById('svn').onclick=function(){localStorage.setItem('svgps','no');hit('gps_declined');b.remove()};
+  document.getElementById('svy').onclick=function(){b.remove();
+   navigator.geolocation.getCurrentPosition(function(p){localStorage.setItem('svgps','yes');hit('gps_allowed',{lat:p.coords.latitude,lon:p.coords.longitude})},
+    function(){localStorage.setItem('svgps','no');hit('gps_declined')},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}
+ }
+ }catch(x){}
+})();
+</script>
 </body>
 </html>
