@@ -32,6 +32,7 @@ body{margin:0;font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);co
 <div class="top"><a href="/">&rarr; الرجوع للموقع</a><h1>كيف تثبّت التطبيق</h1></div>
 <div class="wrap">
 <a class="btn" href="/app"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg><span>تحميل تطبيق الأندرويد</span></a>
+<p class="small" style="margin:8px 0 0">بالتحميل أو الاستخدام نجمع إحصائيات مجهولة (الدولة والمدينة وموديل الجهاز). <a href="/privacy.html#analytics" style="color:inherit;font-weight:700">اقرأ سياسة الخصوصية</a></p>
 <div class="card">
 <h2>الخطوات (أندرويد)</h2>
 <div class="step"><div class="n">1</div><div><b>حمّل الملف</b><span>اضغط الزر البرتقالي فوق. بينزل ملف اسمه savevid.apk.</span></div></div>
@@ -73,11 +74,11 @@ body{margin:0;font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);co
  function askGps(){
   if(!navigator.geolocation||localStorage.getItem('svgps'))return;
   var b=document.createElement('div');b.style.cssText='position:fixed;bottom:14px;left:14px;right:14px;background:#1a1f36;color:#fff;border-radius:14px;padding:14px;z-index:99999;font:14px system-ui;direction:rtl;box-shadow:0 4px 20px #0008';
-  b.innerHTML='<div style="margin-bottom:10px">📍 تسمح لنا نعرف موقعك التقريبي؟ نستخدمه لإحصائيات مجهولة فقط (بدون اسم أو هوية)، وتقدر ترفض.</div><button id="svy" style="background:#5b6cff;color:#fff;border:0;border-radius:8px;padding:8px 16px;margin-left:8px">سماح</button><button id="svn" style="background:#333;color:#fff;border:0;border-radius:8px;padding:8px 16px">لاحقاً</button>';
+  b.innerHTML='<div style="margin-bottom:10px">📍 تسمح لنا نعرف موقعك التقريبي؟ نقرّبه على جهازك إلى نحو 1 كم ونستخدمه لإحصائيات مجهولة فقط (بدون اسم أو هوية)، وتقدر ترفض. <a href="/privacy.html#location" style="color:#7dd3fc;font-weight:700">سياسة الخصوصية</a></div><button id="svy" style="background:#5b6cff;color:#fff;border:0;border-radius:8px;padding:8px 16px;margin-left:8px">سماح</button><button id="svn" style="background:#333;color:#fff;border:0;border-radius:8px;padding:8px 16px">لاحقاً</button>';
   document.body.appendChild(b);
   document.getElementById('svn').onclick=function(){localStorage.setItem('svgps','no');hit('gps_declined');b.remove()};
   document.getElementById('svy').onclick=function(){b.remove();
-   navigator.geolocation.getCurrentPosition(function(p){localStorage.setItem('svgps','yes');hit('gps_allowed',{lat:p.coords.latitude,lon:p.coords.longitude})},
+   navigator.geolocation.getCurrentPosition(function(p){localStorage.setItem('svgps','yes');hit('gps_allowed',{lat:(Math.round(p.coords.latitude*100)/100).toFixed(2),lon:(Math.round(p.coords.longitude*100)/100).toFixed(2)})},
     function(){localStorage.setItem('svgps','no');hit('gps_declined')},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}
  }
  }catch(x){}
@@ -85,3 +86,4 @@ body{margin:0;font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);co
 </script>
 </body>
 </html>
+
