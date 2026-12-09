@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>SaveVid - إحصائيات</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f1220;color:#eef;margin:0;padding:16px;max-width:760px;margin:auto}
+h1{font-size:20px}h2{font-size:15px;color:#9fb0ff;margin:22px 0 8px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.c{background:#1a1f36;border-radius:12px;padding:12px}.c b{font-size:26px;display:block}.c span{font-size:12px;color:#9aa}
+table{width:100%;border-collapse:collapse}td{padding:5px 4px;border-bottom:1px solid #2a3050;font-size:14px}td:last-child{text-align:left;color:#9fb0ff}
+input,button{font-size:16px;padding:10px;border-radius:8px;border:0}button{background:#5b6cff;color:#fff}small{color:#889}</style></head><body>
+<h1>📊 إحصائيات SaveVid (خاصة)</h1>
+<div id="login"><p>أدخل مفتاح اللوحة:</p><input id="k" type="password" autocomplete="off"> <button onclick="go()">دخول</button><p id="err" style="color:#f88"></p></div>
+<div id="out" style="display:none"></div>
+<script>
+const E={open:'فتح التطبيق/الموقع',install_page_view:'زيارة صفحة التثبيت',download_click:'ضغط تحميل التطبيق',share_received:'مشاركة فيديو للتطبيق',gps_allowed:'سمحوا بالموقع',gps_declined:'رفضوا الموقع'};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function tbl(o){const a=Object.entries(o||{}).sort((x,y)=>y[1]-x[1]).slice(0,15);return a.length?'<table>'+a.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+x[1]+'</td></tr>').join('')+'</table>':'<small>لا توجد بيانات بعد</small>'}
+async function go(){const k=document.getElementById('k').value||localStorage.getItem('svk')||'';
+ const r=await fetch('/api/stats',{headers:{'x-key':k}});
+ if(r.status!=200){localStorage.removeItem('svk');document.getElementById('err').textContent=r.status==401?'المفتاح غير صحيح':'خطأ: '+r.status;document.getElementById('login').style.display='block';return}
+ localStorage.setItem('svk',k);const s=await r.json();document.getElementById('login').style.display='none';const o=document.getElementById('out');o.style.display='block';
+ const ev=s.events||{};
+ o.innerHTML='<div class="g"><div class="c"><b>'+(s.apkDownloads??'-')+'</b><span>تحميلات ملف التطبيق (GitHub)</span></div><div class="c"><b>'+(s.uniqueUsers||0)+'</b><span>مستخدمون مختلفون (مجهولون)</span></div>'
+ +Object.keys(E).map(k=>'<div class="c"><b>'+(ev[k]||0)+'</b><span>'+E[k]+'</span></div>').join('')+'</div>'
+ +'<h2>الدول</h2>'+tbl(s.country)+'<h2>المدن</h2>'+tbl(s.city)+'<h2>نوع الجهاز</h2>'+tbl(s.device)+'<h2>إصدار الأندرويد</h2>'+tbl(s.android)+'<h2>تطبيق أم متصفح</h2>'+tbl(s.channel)
+ +'<h2>آخر 14 يوم (فتح)</h2>'+tbl(Object.fromEntries((s.days||[]).map(d=>[d.d,d.open||0])))
+ +'<h2>مواقع تقريبية (سمحوا فقط، دقة نحو 1 كم)</h2>'+((s.gps||[]).length?'<table>'+s.gps.slice(0,20).map(g=>'<tr><td>'+esc(g.city)+', '+esc(g.country)+'</td><td><a style="color:#9fb0ff" href="https://www.google.com/maps?q='+g.lat+','+g.lon+'" target="_blank">'+g.lat+', '+g.lon+'</a></td></tr>').join('')+'</table>':'<small>لا توجد بعد</small>')
+ +'<h2>آخر النشاط</h2><table>'+(s.recent||[]).map(x=>'<tr><td>'+new Date(x.t).toLocaleString('ar')+' - '+esc(E[x.e]||x.e)+'</td><td>'+esc(x.city)+' / '+esc(x.model)+'</td></tr>').join('')+'</table>'
+ +'<p><small>كل البيانات مجهولة: بدون أسماء أو أرقام أو IP.</small></p>';}
+if(localStorage.getItem('svk'))go();
+</script></body></html>
